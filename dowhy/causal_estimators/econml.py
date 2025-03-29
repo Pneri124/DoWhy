@@ -120,7 +120,9 @@ class Econml(CausalEstimator):
         self._econml_fit_params = kwargs
         self._fit_params = kwargs
 
-        self._observed_common_causes_names = self._target_estimand.get_adjustment_set().copy()
+        self._observed_common_causes_names = (
+            self._target_estimand.get_adjustment_set().copy()
+        )
 
         # Enforcing this ordering is necessary to feed through the propensity values from dataset
         self._observed_common_causes_names = [
@@ -132,9 +134,13 @@ class Econml(CausalEstimator):
             effect_modifier_names = []
             if self._effect_modifier_names is not None:
                 effect_modifier_names = self._effect_modifier_names.copy()
-            w_diff_x = [w for w in self._observed_common_causes_names if w not in effect_modifier_names]
+            w_diff_x = [
+                w
+                for w in self._observed_common_causes_names
+                if w not in effect_modifier_names
+            ]
             if len(w_diff_x) > 0:
-                self.logger.warn(
+                self.logger.warning(
                     "Concatenating common_causes and effect_modifiers and providing a single list of variables to metalearner estimator method, "
                     + self.estimator.__class__.__name__
                     + ". EconML metalearners accept a single X argument."
@@ -144,28 +150,40 @@ class Econml(CausalEstimator):
                 # Also only update self._effect_modifiers, and create a copy of self._effect_modifier_names
                 # the latter can be used by other estimator methods later
                 self._effect_modifiers = data[effect_modifier_names]
-                self._effect_modifiers = self._encode(self._effect_modifiers, "effect_modifiers")
+                self._effect_modifiers = self._encode(
+                    self._effect_modifiers, "effect_modifiers"
+                )
                 self._effect_modifier_names = effect_modifier_names
             self.logger.debug("Effect modifiers: " + ",".join(effect_modifier_names))
         if self._observed_common_causes_names:
             self._observed_common_causes = data[self._observed_common_causes_names]
-            self._observed_common_causes = self._encode(self._observed_common_causes, "observed_common_causes")
+            self._observed_common_causes = self._encode(
+                self._observed_common_causes, "observed_common_causes"
+            )
         else:
             self._observed_common_causes = None
-        self.logger.debug("Back-door variables used:" + ",".join(self._observed_common_causes_names))
+        self.logger.debug(
+            "Back-door variables used:" + ",".join(self._observed_common_causes_names)
+        )
         # Instrumental variables names, if present
         # choosing the instrumental variable to use
         if getattr(self, "iv_instrument_name", None) is None:
-            self.estimating_instrument_names = self._target_estimand.instrumental_variables
+            self.estimating_instrument_names = (
+                self._target_estimand.instrumental_variables
+            )
         else:
             self.estimating_instrument_names = parse_state(self.iv_instrument_name)
         if self.estimating_instrument_names:
             self._estimating_instruments = data[self.estimating_instrument_names]
-            self._estimating_instruments = self._encode(self._estimating_instruments, "estimating_instruments")
+            self._estimating_instruments = self._encode(
+                self._estimating_instruments, "estimating_instruments"
+            )
         else:
             self._estimating_instruments = None
 
-        self.symbolic_estimator = self.construct_symbolic_estimator(self._target_estimand)
+        self.symbolic_estimator = self.construct_symbolic_estimator(
+            self._target_estimand
+        )
         self.logger.info(self.symbolic_estimator)
 
         X = None
@@ -185,7 +203,9 @@ class Econml(CausalEstimator):
         # As of v0.9, econml has some kewyord only arguments
         estimator_named_args = estimator_argspec.args + estimator_argspec.kwonlyargs
         estimator_data_args = {
-            arg: named_data_args[arg] for arg in named_data_args.keys() if arg in estimator_named_args
+            arg: named_data_args[arg]
+            for arg in named_data_args.keys()
+            if arg in estimator_named_args
         }
         self.estimator.fit(**estimator_data_args, **kwargs)
 
@@ -289,7 +309,9 @@ class Econml(CausalEstimator):
         return expr
 
     def shap_values(self, df: pd.DataFrame, *args, **kwargs):
-        return self.estimator.shap_values(df[self._effect_modifier_names].values, *args, **kwargs)
+        return self.estimator.shap_values(
+            df[self._effect_modifier_names].values, *args, **kwargs
+        )
 
     def apply_multitreatment(self, df: pd.DataFrame, fun: Callable, *args, **kwargs):
         ests = []
@@ -337,7 +359,12 @@ class Econml(CausalEstimator):
 
         def effect_interval_fun(filtered_df, T0, T1, *args, **kwargs):
             return self.estimator.effect_interval(
-                filtered_df, T0=T0, T1=T1, alpha=1 - self.confidence_level, *args, **kwargs
+                filtered_df,
+                T0=T0,
+                T1=T1,
+                alpha=1 - self.confidence_level,
+                *args,
+                **kwargs,
             )
 
         Xdf = df[self._effect_modifier_names] if df is not None else df
@@ -352,7 +379,9 @@ class Econml(CausalEstimator):
         """
 
         def effect_inference_fun(filtered_df, T0, T1, *args, **kwargs):
-            return self.estimator.effect_inference(filtered_df, T0=T0, T1=T1, *args, **kwargs)
+            return self.estimator.effect_inference(
+                filtered_df, T0=T0, T1=T1, *args, **kwargs
+            )
 
         Xdf = df[self._effect_modifier_names] if df is not None else df
         return self.apply_multitreatment(Xdf, effect_inference_fun, *args, **kwargs)
@@ -366,7 +395,9 @@ class Econml(CausalEstimator):
         :param kwargs: passed through to estimator.effect()
         """
 
-        eff = self.effect(df[self._effect_modifier_names], *args, **kwargs).reshape((len(df), len(treatment_value)))
+        eff = self.effect(df[self._effect_modifier_names], *args, **kwargs).reshape(
+            (len(df), len(treatment_value))
+        )
 
         out = np.zeros(len(df))
         treatment_value = parse_state(treatment_value)

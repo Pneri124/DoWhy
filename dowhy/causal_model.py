@@ -72,7 +72,9 @@ class CausalModel:
         self._estimator_cache = {}
 
         if graph is None:
-            self.logger.warning("Causal Graph not provided. DoWhy will construct a graph based on data inputs.")
+            self.logger.warning(
+                "Causal Graph not provided. DoWhy will construct a graph based on data inputs."
+            )
             self._common_causes = parse_state(common_causes)
             self._instruments = parse_state(instruments)
             if common_causes is not None and instruments is not None:
@@ -166,17 +168,25 @@ class CausalModel:
         )
 
         if identify_vars:
-            self._common_causes = self._graph.get_common_causes(self._treatment, self._outcome)
-            self._instruments = self._graph.get_instruments(self._treatment, self._outcome)
+            self._common_causes = self._graph.get_common_causes(
+                self._treatment, self._outcome
+            )
+            self._instruments = self._graph.get_instruments(
+                self._treatment, self._outcome
+            )
             # Sometimes, effect modifiers from the graph may not match those provided by the user.
             # (Because some effect modifiers may also be common causes)
             # In such cases, the user-provided modifiers are used.
             # If no effect modifiers are provided,  then the ones from the graph are used.
             if self._effect_modifiers is None or not self._effect_modifiers:
-                self._effect_modifiers = self._graph.get_effect_modifiers(self._treatment, self._outcome)
+                self._effect_modifiers = self._graph.get_effect_modifiers(
+                    self._treatment, self._outcome
+                )
 
     def get_common_causes(self):
-        self._common_causes = self._graph.get_common_causes(self._treatment, self._outcome)
+        self._common_causes = self._graph.get_common_causes(
+            self._treatment, self._outcome
+        )
         return self._common_causes
 
     def get_instruments(self):
@@ -184,7 +194,9 @@ class CausalModel:
         return self._instruments
 
     def get_effect_modifiers(self):
-        self._effect_modifiers = self._graph.get_effect_modifiers(self._treatment, self._outcome)
+        self._effect_modifiers = self._graph.get_effect_modifiers(
+            self._treatment, self._outcome
+        )
         return self._effect_modifiers
 
     def learn_graph(self, method_name="cdt.causality.graph.LiNGAM", *args, **kwargs):
@@ -210,7 +222,11 @@ class CausalModel:
         return self._graph
 
     def identify_effect(
-        self, estimand_type=None, method_name="default", proceed_when_unidentifiable=None, optimize_backdoor=False
+        self,
+        estimand_type=None,
+        method_name="default",
+        proceed_when_unidentifiable=None,
+        optimize_backdoor=False,
     ):
         """Identify the causal effect to be estimated, using properties of the causal graph.
 
@@ -296,7 +312,9 @@ class CausalModel:
         """
 
         if effect_modifiers is None:
-            effect_modifiers = self._graph.get_effect_modifiers(self._treatment, self._outcome)
+            effect_modifiers = self._graph.get_effect_modifiers(
+                self._treatment, self._outcome
+            )
 
         if method_name is None:
             # TODO add propensity score as default backdoor method, iv as default iv method, add an informational message to show which method has been selected.
@@ -314,7 +332,9 @@ class CausalModel:
                     estimator_method = estimator_name.split(".", maxsplit=1)[
                         1
                     ]  # discard dowhy from the full package name
-                    causal_estimator_class = causal_estimators.get_class_object(estimator_method + "_estimator")
+                    causal_estimator_class = causal_estimators.get_class_object(
+                        estimator_method + "_estimator"
+                    )
                 else:
                     third_party_estimator_package = estimator_package
                     causal_estimator_class = causal_estimators.get_class_object(
@@ -323,13 +343,19 @@ class CausalModel:
                     if method_params is None:
                         method_params = {}
                     # Define the third-party estimation method to be used
-                    method_params[third_party_estimator_package + "_estimator"] = estimator_name
+                    method_params[third_party_estimator_package + "_estimator"] = (
+                        estimator_name
+                    )
             else:  # For older dowhy methods
                 self.logger.info(estimator_name)
                 # Process the dowhy estimators
-                causal_estimator_class = causal_estimators.get_class_object(estimator_name + "_estimator")
+                causal_estimator_class = causal_estimators.get_class_object(
+                    estimator_name + "_estimator"
+                )
 
-            if method_params is not None and (num_components <= 2 or estimator_package == "dowhy"):
+            if method_params is not None and (
+                num_components <= 2 or estimator_package == "dowhy"
+            ):
                 extra_args = method_params.get("init_params", {})
             else:
                 extra_args = {}
@@ -370,7 +396,14 @@ class CausalModel:
             method_params,
         )
 
-    def do(self, x, identified_estimand, method_name=None, fit_estimator=True, method_params=None):
+    def do(
+        self,
+        x,
+        identified_estimand,
+        method_name=None,
+        fit_estimator=True,
+        method_params=None,
+    ):
         """Do operator for estimating values of the outcome after intervening on treatment.
 
         :param x: interventional value of the treatment variable
@@ -395,11 +428,15 @@ class CausalModel:
             identifier_name = str_arr[0]
             estimator_name = str_arr[1]
             identified_estimand.set_identifier_method(identifier_name)
-            causal_estimator_class = causal_estimators.get_class_object(estimator_name + "_estimator")
+            causal_estimator_class = causal_estimators.get_class_object(
+                estimator_name + "_estimator"
+            )
 
         # Check if estimator's target estimand is identified
         if identified_estimand.estimands[identifier_name] is None:
-            self.logger.warning("No valid identified estimand for using instrumental variables method")
+            self.logger.warning(
+                "No valid identified estimand for using instrumental variables method"
+            )
             estimate = CausalEstimate(None, None, None, None, None, None)
         else:
             if fit_estimator:
@@ -424,11 +461,15 @@ class CausalModel:
             try:
                 estimate = self.causal_estimator.do(x)
             except NotImplementedError:
-                self.logger.error("Do Operation not implemented or not supported for this estimator.")
+                self.logger.error(
+                    "Do Operation not implemented or not supported for this estimator."
+                )
                 raise NotImplementedError
         return estimate
 
-    def refute_estimate(self, estimand, estimate, method_name=None, show_progress_bar=False, **kwargs):
+    def refute_estimate(
+        self, estimand, estimate, method_name=None, show_progress_bar=False, **kwargs
+    ):
         """Refute an estimated causal effect.
 
         If method_name is provided, uses the provided method. In the future, we may support automatic selection of suitable refutation tests. Following refutation methods are supported.
@@ -454,7 +495,9 @@ class CausalModel:
         else:
             refuter_class = causal_refuters.get_class_object(method_name)
 
-        refuter = refuter_class(self._data, identified_estimand=estimand, estimate=estimate, **kwargs)
+        refuter = refuter_class(
+            self._data, identified_estimand=estimand, estimate=estimate, **kwargs
+        )
         res = refuter.refute_estimate(show_progress_bar)
         return res
 
@@ -498,8 +541,10 @@ class CausalModel:
         :returns: a string containining the summary
 
         """
-        summary_text = "Model to find the causal effect of treatment {0} on outcome {1}".format(
-            self._treatment, self._outcome
+        summary_text = (
+            "Model to find the causal effect of treatment {0} on outcome {1}".format(
+                self._treatment, self._outcome
+            )
         )
         self.logger.info(summary_text)
         if print_to_stdout:
@@ -524,7 +569,9 @@ class CausalModel:
             test_for_continuous = independence_test["test_for_continuous"]
             test_for_discrete = independence_test["test_for_discrete"]
             refuter = GraphRefuter(
-                data=self._data, method_name_continuous=test_for_continuous, method_name_discrete=test_for_discrete
+                data=self._data,
+                method_name_continuous=test_for_continuous,
+                method_name_discrete=test_for_discrete,
             )
 
         else:
@@ -538,8 +585,12 @@ class CausalModel:
                 combinations(array_indices, 2)
             )  # Generating sets of indices of size 2 for different x and y
             conditional_independences = []
-            self.logger.info("The followed conditional independences are true for the input graph")
-            for combination in all_possible_combinations:  # Iterate over the unique 2-sized sets [x,y]
+            self.logger.info(
+                "The followed conditional independences are true for the input graph"
+            )
+            for combination in (
+                all_possible_combinations
+            ):  # Iterate over the unique 2-sized sets [x,y]
                 i = combination[0]
                 j = combination[1]
                 a = all_nodes[i]
@@ -550,7 +601,10 @@ class CausalModel:
                     temp_arr = all_nodes[:j] + all_nodes[j + 1 : i] + all_nodes[i + 1 :]
                 k_sized_lists = list(combinations(temp_arr, k))
                 for k_list in k_sized_lists:
-                    if self._graph.check_dseparation([str(a)], [str(b)], k_list) == True:
+                    if (
+                        self._graph.check_dseparation([str(a)], [str(b)], k_list)
+                        == True
+                    ):
                         self.logger.info(" %s and %s are CI given %s ", a, b, k_list)
                         conditional_independences.append([a, b, k_list])
 
@@ -569,10 +623,14 @@ def _warn_if_unobserved_graph_variables(
     logger: logging.Logger,
 ):
     """Emits a warning if there are any graph variables that are not observed in the data."""
-    unobserved_graph_variable_names = graph_variable_names.difference(data_variable_names)
+    unobserved_graph_variable_names = graph_variable_names.difference(
+        data_variable_names
+    )
 
     if unobserved_graph_variable_names:
-        observed_graph_variable_names = graph_variable_names.intersection(data_variable_names)
+        observed_graph_variable_names = graph_variable_names.intersection(
+            data_variable_names
+        )
 
         num_graph_variables = len(graph_variable_names)
         num_unobserved_graph_variables = len(unobserved_graph_variable_names)
@@ -583,7 +641,7 @@ def _warn_if_unobserved_graph_variables(
             "unobserved because they are not in the dataset. "
             "Configure the logging level to `logging.WARNING` or higher for additional details."
         )
-        logger.warn(
+        logger.warning(
             "The graph defines %d variables. %d were found in the dataset "
             "and will be analyzed as observed variables. %d were not found "
             "in the dataset and will be analyzed as unobserved variables. "
@@ -609,7 +667,7 @@ def _warn_if_unused_data_variables(
     unused_data_variable_names = data_variable_names.difference(graph_variable_names)
 
     if unused_data_variable_names:
-        logger.warn(
+        logger.warning(
             "There are an additional %d variables in the dataset that are "
             "not in the graph. Variable names are: '%s'",
             len(unused_data_variable_names),
