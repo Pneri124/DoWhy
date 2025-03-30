@@ -186,7 +186,7 @@ def identify_effect_auto(
 
     # First, check if there is a directed path from action to outcome
     if not has_directed_path(graph, action_nodes, outcome_nodes):
-        logger.warn("No directed path from treatment to outcome. Causal Effect is zero.")
+        logger.warning("No directed path from treatment to outcome. Causal Effect is zero.")
         return IdentifiedEstimand(
             None,
             treatment_variable=action_nodes,
@@ -208,15 +208,30 @@ def identify_effect_auto(
         )
     elif estimand_type == EstimandType.NONPARAMETRIC_NDE:
         return identify_nde_effect(
-            graph, action_nodes, outcome_nodes, observed_nodes, backdoor_adjustment, estimand_type
+            graph,
+            action_nodes,
+            outcome_nodes,
+            observed_nodes,
+            backdoor_adjustment,
+            estimand_type,
         )
     elif estimand_type == EstimandType.NONPARAMETRIC_NIE:
         return identify_nie_effect(
-            graph, action_nodes, outcome_nodes, observed_nodes, backdoor_adjustment, estimand_type
+            graph,
+            action_nodes,
+            outcome_nodes,
+            observed_nodes,
+            backdoor_adjustment,
+            estimand_type,
         )
     elif estimand_type == EstimandType.NONPARAMETRIC_CDE:
         return identify_cde_effect(
-            graph, action_nodes, outcome_nodes, observed_nodes, backdoor_adjustment, estimand_type
+            graph,
+            action_nodes,
+            outcome_nodes,
+            observed_nodes,
+            backdoor_adjustment,
+            estimand_type,
         )
     else:
         raise ValueError(
@@ -303,10 +318,20 @@ def identify_ate_effect(
         logger.debug("Identified expression = " + str(frontdoor_estimand_expr))
         estimands_dict["frontdoor"] = frontdoor_estimand_expr
         mediation_first_stage_confounders = identify_mediation_first_stage_confounders(
-            graph, action_nodes, outcome_nodes, frontdoor_variables_names, observed_nodes, backdoor_adjustment
+            graph,
+            action_nodes,
+            outcome_nodes,
+            frontdoor_variables_names,
+            observed_nodes,
+            backdoor_adjustment,
         )
         mediation_second_stage_confounders = identify_mediation_second_stage_confounders(
-            graph, action_nodes, frontdoor_variables_names, outcome_nodes, observed_nodes, backdoor_adjustment
+            graph,
+            action_nodes,
+            frontdoor_variables_names,
+            outcome_nodes,
+            observed_nodes,
+            backdoor_adjustment,
         )
     else:
         estimands_dict["frontdoor"] = None
@@ -376,7 +401,12 @@ def identify_cde_effect(
     estimands_dict = {}
     # Pick algorithm to compute backdoor sets according to method chosen
     backdoor_sets = identify_backdoor(
-        graph, action_nodes, outcome_nodes, observed_nodes, backdoor_adjustment, direct_effect=True
+        graph,
+        action_nodes,
+        outcome_nodes,
+        observed_nodes,
+        backdoor_adjustment,
+        direct_effect=True,
     )
     estimands_dict, backdoor_variables_dict = build_adjustment_set_estimands_dict(
         action_nodes, outcome_nodes, observed_nodes, backdoor_sets, estimands_dict
@@ -442,10 +472,20 @@ def identify_nie_effect(
         logger.debug("Identified expression = " + str(mediation_estimand_expr))
         estimands_dict["mediation"] = mediation_estimand_expr
         mediation_first_stage_confounders = identify_mediation_first_stage_confounders(
-            graph, action_nodes, outcome_nodes, mediators_names, observed_nodes, backdoor_adjustment
+            graph,
+            action_nodes,
+            outcome_nodes,
+            mediators_names,
+            observed_nodes,
+            backdoor_adjustment,
         )
         mediation_second_stage_confounders = identify_mediation_second_stage_confounders(
-            graph, action_nodes, mediators_names, outcome_nodes, observed_nodes, backdoor_adjustment
+            graph,
+            action_nodes,
+            mediators_names,
+            outcome_nodes,
+            observed_nodes,
+            backdoor_adjustment,
         )
     else:
         estimands_dict["mediation"] = None
@@ -503,10 +543,20 @@ def identify_nde_effect(
         logger.debug("Identified expression = " + str(mediation_estimand_expr))
         estimands_dict["mediation"] = mediation_estimand_expr
         mediation_first_stage_confounders = identify_mediation_first_stage_confounders(
-            graph, action_nodes, outcome_nodes, mediators_names, observed_nodes, backdoor_adjustment
+            graph,
+            action_nodes,
+            outcome_nodes,
+            mediators_names,
+            observed_nodes,
+            backdoor_adjustment,
         )
         mediation_second_stage_confounders = identify_mediation_second_stage_confounders(
-            graph, action_nodes, mediators_names, outcome_nodes, observed_nodes, backdoor_adjustment
+            graph,
+            action_nodes,
+            mediators_names,
+            outcome_nodes,
+            observed_nodes,
+            backdoor_adjustment,
         )
     else:
         estimands_dict["mediation"] = None
@@ -771,7 +821,10 @@ def find_valid_adjustment_sets(
 
 
 def get_default_adjustment_set_id(
-    graph: nx.DiGraph, action_nodes: List[str], outcome_nodes: List[str], adjustment_sets_dict: Dict
+    graph: nx.DiGraph,
+    action_nodes: List[str],
+    outcome_nodes: List[str],
+    adjustment_sets_dict: Dict,
 ):
     # Adding a None estimand if no adjustment set found
     if len(adjustment_sets_dict) == 0:
@@ -1071,7 +1124,9 @@ def construct_iv_estimand(treatment_name: List[str], outcome_name: List[str], in
 
 
 def construct_frontdoor_estimand(
-    treatment_name: List[str], outcome_name: List[str], frontdoor_variables_names: List[str]
+    treatment_name: List[str],
+    outcome_name: List[str],
+    frontdoor_variables_names: List[str],
 ):
     # TODO: support multivariate treatments better.
     expr = None
@@ -1107,7 +1162,10 @@ def construct_frontdoor_estimand(
 
 
 def construct_mediation_estimand(
-    estimand_type: EstimandType, action_nodes: List[str], outcome_nodes: List[str], mediator_nodes: List[str]
+    estimand_type: EstimandType,
+    action_nodes: List[str],
+    outcome_nodes: List[str],
+    mediator_nodes: List[str],
 ):
     # TODO: support multivariate treatments better.
     expr = None

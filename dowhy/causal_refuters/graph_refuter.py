@@ -12,7 +12,10 @@ class GraphRefuter(CausalRefuter):
     """
 
     def __init__(
-        self, data, method_name_discrete="conditional_mutual_information", method_name_continuous="partial_correlation"
+        self,
+        data,
+        method_name_discrete="conditional_mutual_information",
+        method_name_continuous="partial_correlation",
     ):
         """
         Initialize data for graph refutation
@@ -39,7 +42,7 @@ class GraphRefuter(CausalRefuter):
             self._refutation_passed = True
         elif len(self._false_implications) == 0:
             self._refutation_passed = True
-            self.logger.warn("Some tests could not be run : config not supported")
+            self.logger.warning("Some tests could not be run : config not supported")
         elif len(self._false_implications) > 0:
             self._refutation_passed = False
 
@@ -74,7 +77,8 @@ class GraphRefuter(CausalRefuter):
         """
 
         refute = GraphRefutation(
-            method_name_continuous=self._method_name_continuous, method_name_discrete=self._method_name_discrete
+            method_name_continuous=self._method_name_continuous,
+            method_name_discrete=self._method_name_discrete,
         )
 
         all_nodes = list(self._data.columns.values)
@@ -162,7 +166,10 @@ class GraphRefutation(CausalRefutation):
         self.refutation_result = None
 
     def add_conditional_independence_test_result(
-        self, number_of_constraints_model, number_of_constraints_satisfied, refutation_result
+        self,
+        number_of_constraints_model,
+        number_of_constraints_satisfied,
+        refutation_result,
     ):
         self.number_of_constraints_model = number_of_constraints_model
         self.number_of_constraints_satisfied = number_of_constraints_satisfied

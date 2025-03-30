@@ -226,7 +226,11 @@ class CausalEstimator:
         )
 
     def _estimate_conditional_effects(
-        self, data: pd.DataFrame, estimate_effect_fn, effect_modifier_names=None, num_quantiles=None
+        self,
+        data: pd.DataFrame,
+        estimate_effect_fn,
+        effect_modifier_names=None,
+        num_quantiles=None,
     ):
         """Estimate conditional treatment effects. Common method for all estimators that utilizes a specific estimate_effect_fn implemented by each child estimator.
 
@@ -250,7 +254,7 @@ class CausalEstimator:
         # Making sure that effect_modifier_names is a list
         effect_modifier_names = parse_state(effect_modifier_names)
         if not all(em in self._effect_modifier_names for em in effect_modifier_names):
-            self.logger.warn(
+            self.logger.warning(
                 "At least one of the provided effect modifiers was not included while fitting the estimator. You may get incorrect results. To resolve, fit the estimator again by providing the updated effect modifiers in estimate_effect()."
             )
         # Making a copy since we are going to be changing effect modifier names
@@ -340,7 +344,10 @@ class CausalEstimator:
 
         estimates = CausalEstimator.BootstrapEstimates(
             simulation_results,
-            {"num_simulations": num_bootstrap_simulations, "sample_size_fraction": sample_size_fraction},
+            {
+                "num_simulations": num_bootstrap_simulations,
+                "sample_size_fraction": sample_size_fraction,
+            },
         )
         return estimates
 
@@ -409,7 +416,12 @@ class CausalEstimator:
         )
 
     def estimate_confidence_intervals(
-        self, data: pd.DataFrame, estimate_value, confidence_level=None, method=None, **kwargs
+        self,
+        data: pd.DataFrame,
+        estimate_value,
+        confidence_level=None,
+        method=None,
+        **kwargs,
     ):
         """Find the confidence intervals corresponding to any estimator
         By default, this is done with the help of bootstrapped confidence intervals
@@ -547,7 +559,11 @@ class CausalEstimator:
                 )
                 null_estimates[i] = new_effect.value
             self._bootstrap_null_estimates = CausalEstimator.BootstrapEstimates(
-                null_estimates, {"num_null_simulations": num_null_simulations, "sample_size_fraction": 1}
+                null_estimates,
+                {
+                    "num_null_simulations": num_null_simulations,
+                    "sample_size_fraction": 1,
+                },
             )
 
         # Processing the null hypothesis estimates
@@ -565,7 +581,10 @@ class CausalEstimator:
             p_value = estimate_index / num_null_simulations
         # If the estimate_index is 0, it depends on the number of simulations
         if p_value == 0:
-            p_value = (0, 1 / len(sorted_null_estimates))  # a tuple determining the range.
+            p_value = (
+                0,
+                1 / len(sorted_null_estimates),
+            )  # a tuple determining the range.
         elif p_value == 1:
             p_value = (1 - 1 / len(sorted_null_estimates), 1)
         signif_dict = {"p_value": p_value}
@@ -739,13 +758,27 @@ def estimate_effect(
     if identified_estimand.no_directed_path:
         logger.warning("No directed path from {0} to {1}.".format(treatment, outcome))
         return CausalEstimate(
-            None, None, None, 0, identified_estimand, None, control_value=control_value, treatment_value=treatment_value
+            None,
+            None,
+            None,
+            0,
+            identified_estimand,
+            None,
+            control_value=control_value,
+            treatment_value=treatment_value,
         )
     # Check if estimator's target estimand is identified
     elif identified_estimand.estimands[identifier_name] is None:
         logger.error("No valid identified estimand available.")
         return CausalEstimate(
-            None, None, None, None, None, None, control_value=control_value, treatment_value=treatment_value
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            control_value=control_value,
+            treatment_value=treatment_value,
         )
 
     if fit_estimator:
@@ -892,7 +925,9 @@ class CausalEstimate:
         return {"p_value": signif_results["p_value"]}
 
     def estimate_conditional_effects(
-        self, effect_modifiers=None, num_quantiles=CausalEstimator.NUM_QUANTILES_TO_DISCRETIZE_CONT_COLS
+        self,
+        effect_modifiers=None,
+        num_quantiles=CausalEstimator.NUM_QUANTILES_TO_DISCRETIZE_CONT_COLS,
     ):
         """Estimate treatment effect conditioned on given variables.
 
@@ -943,7 +978,8 @@ class CausalEstimate:
                 s += "p-value: {0}\n".format(self.estimator.signif_results_tostr(self.test_stat_significance()))
             if self.estimator._confidence_intervals:
                 s += "{0}% confidence interval: {1}\n".format(
-                    100 * self.estimator.confidence_level, self.get_confidence_intervals()
+                    100 * self.estimator.confidence_level,
+                    self.get_confidence_intervals(),
                 )
         if self.conditional_estimates is not None:
             s += "### Conditional Estimates\n"

@@ -210,7 +210,11 @@ class CausalModel:
         return self._graph
 
     def identify_effect(
-        self, estimand_type=None, method_name="default", proceed_when_unidentifiable=None, optimize_backdoor=False
+        self,
+        estimand_type=None,
+        method_name="default",
+        proceed_when_unidentifiable=None,
+        optimize_backdoor=False,
     ):
         """Identify the causal effect to be estimated, using properties of the causal graph.
 
@@ -370,7 +374,14 @@ class CausalModel:
             method_params,
         )
 
-    def do(self, x, identified_estimand, method_name=None, fit_estimator=True, method_params=None):
+    def do(
+        self,
+        x,
+        identified_estimand,
+        method_name=None,
+        fit_estimator=True,
+        method_params=None,
+    ):
         """Do operator for estimating values of the outcome after intervening on treatment.
 
         :param x: interventional value of the treatment variable
@@ -524,7 +535,9 @@ class CausalModel:
             test_for_continuous = independence_test["test_for_continuous"]
             test_for_discrete = independence_test["test_for_discrete"]
             refuter = GraphRefuter(
-                data=self._data, method_name_continuous=test_for_continuous, method_name_discrete=test_for_discrete
+                data=self._data,
+                method_name_continuous=test_for_continuous,
+                method_name_discrete=test_for_discrete,
             )
 
         else:
@@ -583,7 +596,7 @@ def _warn_if_unobserved_graph_variables(
             "unobserved because they are not in the dataset. "
             "Configure the logging level to `logging.WARNING` or higher for additional details."
         )
-        logger.warn(
+        logger.warning(
             "The graph defines %d variables. %d were found in the dataset "
             "and will be analyzed as observed variables. %d were not found "
             "in the dataset and will be analyzed as unobserved variables. "
@@ -609,7 +622,7 @@ def _warn_if_unused_data_variables(
     unused_data_variable_names = data_variable_names.difference(graph_variable_names)
 
     if unused_data_variable_names:
-        logger.warn(
+        logger.warning(
             "There are an additional %d variables in the dataset that are "
             "not in the graph. Variable names are: '%s'",
             len(unused_data_variable_names),
