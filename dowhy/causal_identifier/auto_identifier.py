@@ -186,9 +186,7 @@ def identify_effect_auto(
 
     # First, check if there is a directed path from action to outcome
     if not has_directed_path(graph, action_nodes, outcome_nodes):
-        logger.warning(
-            "No directed path from treatment to outcome. Causal Effect is zero."
-        )
+        logger.warning("No directed path from treatment to outcome. Causal Effect is zero.")
         return IdentifiedEstimand(
             None,
             treatment_variable=action_nodes,
@@ -266,9 +264,7 @@ def identify_ate_effect(
     if backdoor_adjustment not in EFFICIENT_METHODS:
         # First, checking if there are any valid backdoor adjustment sets
         if optimize_backdoor == False:
-            backdoor_sets = identify_backdoor(
-                graph, action_nodes, outcome_nodes, observed_nodes, backdoor_adjustment
-            )
+            backdoor_sets = identify_backdoor(graph, action_nodes, outcome_nodes, observed_nodes, backdoor_adjustment)
         else:
             from dowhy.causal_identifier.backdoor import Backdoor
 
@@ -288,22 +284,16 @@ def identify_ate_effect(
         action_nodes, outcome_nodes, observed_nodes, backdoor_sets, estimands_dict
     )
     # Setting default "backdoor" identification adjustment set
-    default_backdoor_id = get_default_adjustment_set_id(
-        graph, action_nodes, outcome_nodes, backdoor_variables_dict
-    )
+    default_backdoor_id = get_default_adjustment_set_id(graph, action_nodes, outcome_nodes, backdoor_variables_dict)
     if len(backdoor_variables_dict) > 0:
         estimands_dict["backdoor"] = estimands_dict.get(str(default_backdoor_id), None)
-        backdoor_variables_dict["backdoor"] = backdoor_variables_dict.get(
-            str(default_backdoor_id), None
-        )
+        backdoor_variables_dict["backdoor"] = backdoor_variables_dict.get(str(default_backdoor_id), None)
     else:
         estimands_dict["backdoor"] = None
     ### 2. INSTRUMENTAL VARIABLE IDENTIFICATION
     # Now checking if there is also a valid iv estimand
     instrument_names = get_instruments(graph, action_nodes, outcome_nodes)
-    logger.info(
-        "Instrumental variables for treatment and outcome:" + str(instrument_names)
-    )
+    logger.info("Instrumental variables for treatment and outcome:" + str(instrument_names))
     if len(instrument_names) > 0:
         iv_estimand_expr = construct_iv_estimand(
             action_nodes,
@@ -317,13 +307,8 @@ def identify_ate_effect(
 
     ### 3. FRONTDOOR IDENTIFICATION
     # Now checking if there is a valid frontdoor variable
-    frontdoor_variables_names = identify_frontdoor(
-        graph, action_nodes, outcome_nodes, observed_nodes
-    )
-    logger.info(
-        "Frontdoor variables for treatment and outcome:"
-        + str(frontdoor_variables_names)
-    )
+    frontdoor_variables_names = identify_frontdoor(graph, action_nodes, outcome_nodes, observed_nodes)
+    logger.info("Frontdoor variables for treatment and outcome:" + str(frontdoor_variables_names))
     if len(frontdoor_variables_names) > 0:
         frontdoor_estimand_expr = construct_frontdoor_estimand(
             action_nodes,
@@ -340,15 +325,13 @@ def identify_ate_effect(
             observed_nodes,
             backdoor_adjustment,
         )
-        mediation_second_stage_confounders = (
-            identify_mediation_second_stage_confounders(
-                graph,
-                action_nodes,
-                frontdoor_variables_names,
-                outcome_nodes,
-                observed_nodes,
-                backdoor_adjustment,
-            )
+        mediation_second_stage_confounders = identify_mediation_second_stage_confounders(
+            graph,
+            action_nodes,
+            frontdoor_variables_names,
+            outcome_nodes,
+            observed_nodes,
+            backdoor_adjustment,
         )
     else:
         estimands_dict["frontdoor"] = None
@@ -361,9 +344,7 @@ def identify_ate_effect(
         adjustment_sets = identify_generalized_adjustment_set(
             graph, action_nodes, outcome_nodes, observed_nodes, generalized_adjustment
         )
-        logger.info(
-            "Number of general adjustment sets found: " + str(len(adjustment_sets))
-        )
+        logger.info("Number of general adjustment sets found: " + str(len(adjustment_sets)))
         estimands_dict, adjustment_variables_dict = build_adjustment_set_estimands_dict(
             action_nodes, outcome_nodes, observed_nodes, adjustment_sets, estimands_dict
         )
@@ -371,11 +352,9 @@ def identify_ate_effect(
             graph, action_nodes, outcome_nodes, adjustment_variables_dict
         )
         if len(adjustment_variables_dict) > 0:
-            estimands_dict["general_adjustment"] = estimands_dict.get(
+            estimands_dict["general_adjustment"] = estimands_dict.get(str(default_adjustment_id), None)
+            adjustment_variables_dict["general_adjustment"] = adjustment_variables_dict.get(
                 str(default_adjustment_id), None
-            )
-            adjustment_variables_dict["general_adjustment"] = (
-                adjustment_variables_dict.get(str(default_adjustment_id), None)
             )
         else:
             estimands_dict["general_adjustment"] = None
@@ -433,14 +412,10 @@ def identify_cde_effect(
         action_nodes, outcome_nodes, observed_nodes, backdoor_sets, estimands_dict
     )
     # Setting default "backdoor" identification adjustment set
-    default_backdoor_id = get_default_adjustment_set_id(
-        graph, action_nodes, outcome_nodes, backdoor_variables_dict
-    )
+    default_backdoor_id = get_default_adjustment_set_id(graph, action_nodes, outcome_nodes, backdoor_variables_dict)
     if len(backdoor_variables_dict) > 0:
         estimands_dict["backdoor"] = estimands_dict.get(str(default_backdoor_id), None)
-        backdoor_variables_dict["backdoor"] = backdoor_variables_dict.get(
-            str(default_backdoor_id), None
-        )
+        backdoor_variables_dict["backdoor"] = backdoor_variables_dict.get(str(default_backdoor_id), None)
     else:
         estimands_dict["backdoor"] = None
 
@@ -472,19 +447,13 @@ def identify_nie_effect(
     estimands_dict = {}
     ### 1. FIRST DOING BACKDOOR IDENTIFICATION
     # First, checking if there are any valid backdoor adjustment sets
-    backdoor_sets = identify_backdoor(
-        graph, action_nodes, outcome_nodes, observed_nodes, backdoor_adjustment
-    )
+    backdoor_sets = identify_backdoor(graph, action_nodes, outcome_nodes, observed_nodes, backdoor_adjustment)
     estimands_dict, backdoor_variables_dict = build_adjustment_set_estimands_dict(
         action_nodes, outcome_nodes, observed_nodes, backdoor_sets, estimands_dict
     )
     # Setting default "backdoor" identification adjustment set
-    default_backdoor_id = get_default_adjustment_set_id(
-        graph, action_nodes, outcome_nodes, backdoor_variables_dict
-    )
-    backdoor_variables_dict["backdoor"] = backdoor_variables_dict.get(
-        str(default_backdoor_id), None
-    )
+    default_backdoor_id = get_default_adjustment_set_id(graph, action_nodes, outcome_nodes, backdoor_variables_dict)
+    backdoor_variables_dict["backdoor"] = backdoor_variables_dict.get(str(default_backdoor_id), None)
 
     ### 2. SECOND, CHECKING FOR MEDIATORS
     # Now checking if there are valid mediator variables
@@ -510,15 +479,13 @@ def identify_nie_effect(
             observed_nodes,
             backdoor_adjustment,
         )
-        mediation_second_stage_confounders = (
-            identify_mediation_second_stage_confounders(
-                graph,
-                action_nodes,
-                mediators_names,
-                outcome_nodes,
-                observed_nodes,
-                backdoor_adjustment,
-            )
+        mediation_second_stage_confounders = identify_mediation_second_stage_confounders(
+            graph,
+            action_nodes,
+            mediators_names,
+            outcome_nodes,
+            observed_nodes,
+            backdoor_adjustment,
         )
     else:
         estimands_dict["mediation"] = None
@@ -551,19 +518,13 @@ def identify_nde_effect(
     estimands_dict = {}
     ### 1. FIRST DOING BACKDOOR IDENTIFICATION
     # First, checking if there are any valid backdoor adjustment sets
-    backdoor_sets = identify_backdoor(
-        graph, action_nodes, outcome_nodes, observed_nodes, backdoor_adjustment
-    )
+    backdoor_sets = identify_backdoor(graph, action_nodes, outcome_nodes, observed_nodes, backdoor_adjustment)
     estimands_dict, backdoor_variables_dict = build_adjustment_set_estimands_dict(
         action_nodes, outcome_nodes, observed_nodes, backdoor_sets, estimands_dict
     )
     # Setting default "backdoor" identification adjustment set
-    default_backdoor_id = get_default_adjustment_set_id(
-        graph, action_nodes, outcome_nodes, backdoor_variables_dict
-    )
-    backdoor_variables_dict["backdoor"] = backdoor_variables_dict.get(
-        str(default_backdoor_id), None
-    )
+    default_backdoor_id = get_default_adjustment_set_id(graph, action_nodes, outcome_nodes, backdoor_variables_dict)
+    backdoor_variables_dict["backdoor"] = backdoor_variables_dict.get(str(default_backdoor_id), None)
 
     ### 2. SECOND, CHECKING FOR MEDIATORS
     # Now checking if there are valid mediator variables
@@ -589,15 +550,13 @@ def identify_nde_effect(
             observed_nodes,
             backdoor_adjustment,
         )
-        mediation_second_stage_confounders = (
-            identify_mediation_second_stage_confounders(
-                graph,
-                action_nodes,
-                mediators_names,
-                outcome_nodes,
-                observed_nodes,
-                backdoor_adjustment,
-            )
+        mediation_second_stage_confounders = identify_mediation_second_stage_confounders(
+            graph,
+            action_nodes,
+            mediators_names,
+            outcome_nodes,
+            observed_nodes,
+            backdoor_adjustment,
         )
     else:
         estimands_dict["mediation"] = None
@@ -646,9 +605,7 @@ def identify_backdoor(
     else:
         raise ValueError(f"d-separation algorithm {dseparation_algo} is not supported")
     backdoor_adjustment = (
-        backdoor_adjustment
-        if backdoor_adjustment != BackdoorAdjustment.BACKDOOR_DEFAULT
-        else DEFAULT_BACKDOOR_METHOD
+        backdoor_adjustment if backdoor_adjustment != BackdoorAdjustment.BACKDOOR_DEFAULT else DEFAULT_BACKDOOR_METHOD
     )
 
     # First, checking if empty set is a valid backdoor set
@@ -670,13 +627,7 @@ def identify_backdoor(
 
     # Second, checking for all other sets of variables. If include_unobserved is false, then only observed variables are eligible.
     eligible_variables = (
-        set(
-            [
-                node
-                for node in graph.nodes
-                if include_unobserved or node in observed_nodes
-            ]
-        )
+        set([node for node in graph.nodes if include_unobserved or node in observed_nodes])
         - set(action_nodes)
         - set(outcome_nodes)
     )
@@ -693,9 +644,7 @@ def identify_backdoor(
     filt_eligible_variables = set()
     for var in eligible_variables:
         dsep_treat_var = check_dseparation(graph, action_nodes, parse_state(var), set())
-        dsep_outcome_var = check_dseparation(
-            graph, outcome_nodes, parse_state(var), set()
-        )
+        dsep_outcome_var = check_dseparation(graph, outcome_nodes, parse_state(var), set())
         if not dsep_outcome_var or not dsep_treat_var:
             filt_eligible_variables.add(var)
     if backdoor_adjustment in METHOD_NAMES:
@@ -712,10 +661,7 @@ def identify_backdoor(
             backdoor_adjustment=backdoor_adjustment,
             max_iterations=MAX_BACKDOOR_ITERATIONS,
         )
-        if (
-            backdoor_adjustment == BackdoorAdjustment.BACKDOOR_DEFAULT
-            and found_valid_adjustment_set
-        ):
+        if backdoor_adjustment == BackdoorAdjustment.BACKDOOR_DEFAULT and found_valid_adjustment_set:
             # repeat the above search with BACKDOOR_MIN
             backdoor_sets, _ = find_valid_adjustment_sets(
                 graph,
@@ -786,9 +732,7 @@ def identify_efficient_backdoor(
     having as values a backdoor set.
     """
     if costs is None and backdoor_adjustment == "efficient-mincost-adjustment":
-        logger.warning(
-            "No costs were passed, so they will be assumed to be constant and equal to 1."
-        )
+        logger.warning("No costs were passed, so they will be assumed to be constant and equal to 1.")
     efficient_bd = EfficientBackdoor(
         graph=graph,
         action_nodes=action_nodes,
@@ -832,9 +776,7 @@ def find_valid_adjustment_sets(
         else range(len(filt_eligible_variables), 0, -1)
     )
     for size_candidate_set in set_sizes:
-        for candidate_set in itertools.combinations(
-            filt_eligible_variables, size_candidate_set
-        ):
+        for candidate_set in itertools.combinations(filt_eligible_variables, size_candidate_set):
             check = check_valid_backdoor_set(
                 graph,
                 action_nodes,
@@ -845,20 +787,13 @@ def find_valid_adjustment_sets(
                 dseparation_algo=dseparation_algo,
             )
             logger.debug(
-                "Candidate backdoor set: {0}, is_dseparated: {1}".format(
-                    candidate_set, check["is_dseparated"]
-                )
+                "Candidate backdoor set: {0}, is_dseparated: {1}".format(candidate_set, check["is_dseparated"])
             )
             if check["is_dseparated"]:
-                backdoor_sets.append(
-                    AdjustmentSet(AdjustmentSet.BACKDOOR, candidate_set)
-                )
+                backdoor_sets.append(AdjustmentSet(AdjustmentSet.BACKDOOR, candidate_set))
                 found_valid_adjustment_set = True
             num_iterations += 1
-            if (
-                backdoor_adjustment == BackdoorAdjustment.BACKDOOR_EXHAUSTIVE
-                and num_iterations > max_iterations
-            ):
+            if backdoor_adjustment == BackdoorAdjustment.BACKDOOR_EXHAUSTIVE and num_iterations > max_iterations:
                 logger.warning(f"Max number of iterations {max_iterations} reached.")
                 break
         # If the backdoor method is `maximal-adjustment` or `minimal-adjustment`, return the first found adjustment set.
@@ -875,15 +810,12 @@ def find_valid_adjustment_sets(
         # If all variables are observed, and the biggest eligible set
         # does not satisfy backdoor, then none of its subsets will.
         if (
-            backdoor_adjustment
-            in {BackdoorAdjustment.BACKDOOR_DEFAULT, BackdoorAdjustment.BACKDOOR_MAX}
+            backdoor_adjustment in {BackdoorAdjustment.BACKDOOR_DEFAULT, BackdoorAdjustment.BACKDOOR_MAX}
             and is_all_observed
         ):
             break
         if num_iterations > max_iterations:
-            logger.warning(
-                f"Max number of iterations {max_iterations} reached. Could not find a valid backdoor set."
-            )
+            logger.warning(f"Max number of iterations {max_iterations} reached. Could not find a valid backdoor set.")
             break
     return backdoor_sets, found_valid_adjustment_set
 
@@ -905,12 +837,8 @@ def get_default_adjustment_set_id(
         for key, adjustment_set in adjustment_sets_dict.items()
     }
     min_iv_count = min(iv_count_dict.values())
-    min_iv_keys = {
-        key for key, iv_count in iv_count_dict.items() if iv_count == min_iv_count
-    }
-    min_iv_adjustment_sets_dict = {
-        key: adjustment_sets_dict[key] for key in min_iv_keys
-    }
+    min_iv_keys = {key for key, iv_count in iv_count_dict.items() if iv_count == min_iv_count}
+    min_iv_adjustment_sets_dict = {key: adjustment_sets_dict[key] for key in min_iv_keys}
 
     # Default set is the one with the least number of adjustment variables (optimizing for efficiency)
     min_set_length = 1000000
@@ -932,17 +860,12 @@ def build_adjustment_set_estimands_dict(
     """Build the final dict for adjustment sets by filtering unobserved variables if needed."""
     adjustment_variables_dict = {}
     observed_nodes = set(observed_nodes)
-    is_identified = [
-        set(aset.get_adjustment_variables()).issubset(observed_nodes)
-        for aset in adjustment_sets
-    ]
+    is_identified = [set(aset.get_adjustment_variables()).issubset(observed_nodes) for aset in adjustment_sets]
 
     if any(is_identified):
         logger.info("Causal effect can be identified.")
         adjustment_sets_filtered = [
-            aset
-            for aset in adjustment_sets
-            if set(aset.get_adjustment_variables()).issubset(observed_nodes)
+            aset for aset in adjustment_sets if set(aset.get_adjustment_variables()).issubset(observed_nodes)
         ]
     else:  # there is unobserved confounding
         logger.warning("Adjustment set identification failed.")
@@ -953,12 +876,8 @@ def build_adjustment_set_estimands_dict(
             treatment_names, outcome_names, adjSet.get_adjustment_variables()
         )
         logger.debug("Identified expression = " + str(adjustment_estimand_expr))
-        estimands_dict[adjSet.get_adjustment_type() + str(i + 1)] = (
-            adjustment_estimand_expr
-        )
-        adjustment_variables_dict[adjSet.get_adjustment_type() + str(i + 1)] = list(
-            adjSet.get_adjustment_variables()
-        )
+        estimands_dict[adjSet.get_adjustment_type() + str(i + 1)] = adjustment_estimand_expr
+        adjustment_variables_dict[adjSet.get_adjustment_type() + str(i + 1)] = list(adjSet.get_adjustment_variables())
     return estimands_dict, adjustment_variables_dict
 
 
@@ -989,9 +908,7 @@ def identify_frontdoor(
     eligible_variables = eligible_variables.intersection(set(observed_nodes))
     set_sizes = range(1, len(eligible_variables) + 1, 1)
     for size_candidate_set in set_sizes:
-        for candidate_set in itertools.combinations(
-            eligible_variables, size_candidate_set
-        ):
+        for candidate_set in itertools.combinations(eligible_variables, size_candidate_set):
             candidate_set = list(candidate_set)
             # Cond 1: All directed paths intercepted by candidate_var
             cond1 = check_valid_frontdoor_set(
@@ -1003,11 +920,7 @@ def identify_frontdoor(
                 new_graph=cond1_graph,
                 dseparation_algo=dseparation_algo,
             )
-            logger.debug(
-                "Candidate frontdoor set: {0}, Cond1: is_dseparated: {1}".format(
-                    candidate_set, cond1
-                )
-            )
+            logger.debug("Candidate frontdoor set: {0}, Cond1: is_dseparated: {1}".format(candidate_set, cond1))
             if not cond1:
                 continue
             # Cond 2: No confounding between treatment and candidate var
@@ -1075,20 +988,13 @@ def identify_generalized_adjustment_set(
             logger.info("No adjustment sets found.")
             return []
         return [AdjustmentSet(AdjustmentSet.GENERAL, adjustment_set)]
-    elif (
-        generalized_adjustment
-        == GeneralizedAdjustment.GENERALIZED_ADJUSTMENT_EXHAUSTIVE
-    ):
-        raise ValueError(
-            "Exhaustive identification of general adjustment sets is not yet supported."
-        )
+    elif generalized_adjustment == GeneralizedAdjustment.GENERALIZED_ADJUSTMENT_EXHAUSTIVE:
+        raise ValueError("Exhaustive identification of general adjustment sets is not yet supported.")
     else:
         raise ValueError("Please provide a valid type of Generalized Adjustment")
 
 
-def identify_mediation(
-    graph: nx.DiGraph, action_nodes: List[str], outcome_nodes: List[str]
-):
+def identify_mediation(graph: nx.DiGraph, action_nodes: List[str], outcome_nodes: List[str]):
     """Find a valid mediator if it exists.
 
     Currently only supports a single variable mediator set.
@@ -1105,11 +1011,7 @@ def identify_mediation(
             parse_state(candidate_var),
             mediation_paths=mediation_paths,
         )
-        logger.debug(
-            "Candidate mediation set: {0}, on_mediating_path: {1}".format(
-                candidate_var, is_valid_mediation
-            )
-        )
+        logger.debug("Candidate mediation set: {0}, on_mediating_path: {1}".format(candidate_var, is_valid_mediation))
         if is_valid_mediation:
             mediation_var = candidate_var
             break
@@ -1126,9 +1028,7 @@ def identify_mediation_first_stage_confounders(
 ):
     # Create estimands dict as per the API for backdoor, but do not return it
     estimands_dict = {}
-    backdoor_sets = identify_backdoor(
-        graph, action_nodes, mediator_nodes, observed_nodes, backdoor_adjustment
-    )
+    backdoor_sets = identify_backdoor(graph, action_nodes, mediator_nodes, observed_nodes, backdoor_adjustment)
     estimands_dict, backdoor_variables_dict = build_adjustment_set_estimands_dict(
         action_nodes,
         mediator_nodes,
@@ -1137,13 +1037,9 @@ def identify_mediation_first_stage_confounders(
         estimands_dict,
     )
     # Setting default "backdoor" identification adjustment set
-    default_backdoor_id = get_default_adjustment_set_id(
-        graph, action_nodes, outcome_nodes, backdoor_variables_dict
-    )
+    default_backdoor_id = get_default_adjustment_set_id(graph, action_nodes, outcome_nodes, backdoor_variables_dict)
     estimands_dict["backdoor"] = estimands_dict.get(str(default_backdoor_id), None)
-    backdoor_variables_dict["backdoor"] = backdoor_variables_dict.get(
-        str(default_backdoor_id), None
-    )
+    backdoor_variables_dict["backdoor"] = backdoor_variables_dict.get(str(default_backdoor_id), None)
     return backdoor_variables_dict
 
 
@@ -1157,9 +1053,7 @@ def identify_mediation_second_stage_confounders(
 ):
     # Create estimands dict as per the API for backdoor, but do not return it
     estimands_dict = {}
-    backdoor_sets = identify_backdoor(
-        graph, mediator_nodes, outcome_nodes, observed_nodes, backdoor_adjustment
-    )
+    backdoor_sets = identify_backdoor(graph, mediator_nodes, outcome_nodes, observed_nodes, backdoor_adjustment)
     estimands_dict, backdoor_variables_dict = build_adjustment_set_estimands_dict(
         mediator_nodes,
         outcome_nodes,
@@ -1168,19 +1062,13 @@ def identify_mediation_second_stage_confounders(
         estimands_dict,
     )
     # Setting default "backdoor" identification adjustment set
-    default_backdoor_id = get_default_adjustment_set_id(
-        graph, action_nodes, outcome_nodes, backdoor_variables_dict
-    )
+    default_backdoor_id = get_default_adjustment_set_id(graph, action_nodes, outcome_nodes, backdoor_variables_dict)
     estimands_dict["backdoor"] = estimands_dict.get(str(default_backdoor_id), None)
-    backdoor_variables_dict["backdoor"] = backdoor_variables_dict.get(
-        str(default_backdoor_id), None
-    )
+    backdoor_variables_dict["backdoor"] = backdoor_variables_dict.get(str(default_backdoor_id), None)
     return backdoor_variables_dict
 
 
-def construct_adjustment_estimand(
-    treatment_name: List[str], outcome_name: List[str], common_causes: List[str]
-):
+def construct_adjustment_estimand(treatment_name: List[str], outcome_name: List[str], common_causes: List[str]):
     # TODO: outputs string for now, but ideally should do symbolic
     # expressions Mon 19 Feb 2018 04:54:17 PM DST
     # TODO Better support for multivariate treatments
@@ -1201,8 +1089,7 @@ def construct_adjustment_estimand(
 
     sym_assumptions = {
         "Unconfoundedness": (
-            "If U\N{RIGHTWARDS ARROW}{{{0}}} and U\N{RIGHTWARDS ARROW}{1}"
-            " then P({1}|{0},{2},U) = P({1}|{0},{2})"
+            "If U\N{RIGHTWARDS ARROW}{{{0}}} and U\N{RIGHTWARDS ARROW}{1}" " then P({1}|{0},{2},U) = P({1}|{0},{2})"
         ).format(",".join(treatment_name), outcome_name, ",".join(common_causes))
     }
 
@@ -1210,9 +1097,7 @@ def construct_adjustment_estimand(
     return estimand
 
 
-def construct_iv_estimand(
-    treatment_name: List[str], outcome_name: List[str], instrument_names: List[str]
-):
+def construct_iv_estimand(treatment_name: List[str], outcome_name: List[str], instrument_names: List[str]):
     # TODO: support multivariate treatments better.
     expr = None
     outcome_name = outcome_name[0]
@@ -1230,8 +1115,7 @@ def construct_iv_estimand(
             "\N{NOT SIGN}(U \N{RIGHTWARDS ARROW}\N{RIGHTWARDS ARROW}{{{1}}})"
         ).format(outcome_name, ",".join(instrument_names)),
         "Exclusion": (
-            "If we remove {{{0}}}\N{RIGHTWARDS ARROW}{{{1}}}, then "
-            "\N{NOT SIGN}({{{0}}}\N{RIGHTWARDS ARROW}{2})"
+            "If we remove {{{0}}}\N{RIGHTWARDS ARROW}{{{1}}}, then " "\N{NOT SIGN}({{{0}}}\N{RIGHTWARDS ARROW}{2})"
         ).format(",".join(instrument_names), ",".join(treatment_name), outcome_name),
     }
 
@@ -1256,20 +1140,16 @@ def construct_frontdoor_estimand(
     sym_treatment_derivative = sp.Derivative(sym_frontdoor, sym_treatment)
     sym_effect = spstats.Expectation(sym_treatment_derivative * sym_outcome_derivative)
     sym_assumptions = {
-        "Full-mediation": (
-            "{2} intercepts (blocks) all directed paths from {0} to {1}."
-        ).format(
+        "Full-mediation": ("{2} intercepts (blocks) all directed paths from {0} to {1}.").format(
             ",".join(treatment_name),
             ",".join(outcome_name),
             ",".join(frontdoor_variables_names),
         ),
         "First-stage-unconfoundedness": (
-            "If U\N{RIGHTWARDS ARROW}{{{0}}} and U\N{RIGHTWARDS ARROW}{{{1}}}"
-            " then P({1}|{0},U) = P({1}|{0})"
+            "If U\N{RIGHTWARDS ARROW}{{{0}}} and U\N{RIGHTWARDS ARROW}{{{1}}}" " then P({1}|{0},U) = P({1}|{0})"
         ).format(",".join(treatment_name), ",".join(frontdoor_variables_names)),
         "Second-stage-unconfoundedness": (
-            "If U\N{RIGHTWARDS ARROW}{{{2}}} and U\N{RIGHTWARDS ARROW}{1}"
-            " then P({1}|{2}, {0}, U) = P({1}|{2}, {0})"
+            "If U\N{RIGHTWARDS ARROW}{{{2}}} and U\N{RIGHTWARDS ARROW}{1}" " then P({1}|{2}, {0}, U) = P({1}|{2}, {0})"
         ).format(
             ",".join(treatment_name),
             outcome_name,
@@ -1308,13 +1188,9 @@ def construct_mediation_estimand(
         sym_mu = sp.Symbol("mu")
         sym_sigma = sp.Symbol("sigma", positive=True)
         sym_conditional_outcome = spstats.Normal(num_expr_str, sym_mu, sym_sigma)
-        sym_directeffect_derivative = sp.Derivative(
-            sym_conditional_outcome, sym_treatment
-        )
+        sym_directeffect_derivative = sp.Derivative(sym_conditional_outcome, sym_treatment)
         if estimand_type == EstimandType.NONPARAMETRIC_NIE:
-            sym_effect = spstats.Expectation(
-                sym_treatment_derivative * sym_outcome_derivative
-            )
+            sym_effect = spstats.Expectation(sym_treatment_derivative * sym_outcome_derivative)
         elif estimand_type == EstimandType.NONPARAMETRIC_NDE:
             sym_effect = spstats.Expectation(sym_directeffect_derivative)
         sym_assumptions = {
@@ -1326,8 +1202,7 @@ def construct_mediation_estimand(
                 ",".join(mediator_nodes),
             ),
             "First-stage-unconfoundedness": (
-                "If U\N{RIGHTWARDS ARROW}{{{0}}} and U\N{RIGHTWARDS ARROW}{{{1}}}"
-                " then P({1}|{0},U) = P({1}|{0})"
+                "If U\N{RIGHTWARDS ARROW}{{{0}}} and U\N{RIGHTWARDS ARROW}{{{1}}}" " then P({1}|{0},U) = P({1}|{0})"
             ).format(",".join(action_nodes), ",".join(mediator_nodes)),
             "Second-stage-unconfoundedness": (
                 "If U\N{RIGHTWARDS ARROW}{{{2}}} and U\N{RIGHTWARDS ARROW}{1}"

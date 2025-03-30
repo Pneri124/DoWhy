@@ -106,9 +106,7 @@ class CausalEstimator:
         self.num_simulations = num_simulations
         self.sample_size_fraction = sample_size_fraction
         self.confidence_level = confidence_level
-        self.num_quantiles_to_discretize_cont_cols = (
-            num_quantiles_to_discretize_cont_cols
-        )
+        self.num_quantiles_to_discretize_cont_cols = num_quantiles_to_discretize_cont_cols
         # Estimate conditional estimates by default
         self.need_conditional_estimates = need_conditional_estimates
 
@@ -144,9 +142,7 @@ class CausalEstimator:
         """
         return self._encoders.encode(data, encoder_name)
 
-    def _set_effect_modifiers(
-        self, data: pd.DataFrame, effect_modifier_names: Optional[List[str]] = None
-    ):
+    def _set_effect_modifiers(self, data: pd.DataFrame, effect_modifier_names: Optional[List[str]] = None):
         """Sets the effect modifiers for the estimator
         Modifies need_conditional_estimates accordingly to effect modifiers value
         :param effect_modifiers: Variables on which to compute separate
@@ -155,17 +151,11 @@ class CausalEstimator:
         """
         self._effect_modifiers = effect_modifier_names
         if effect_modifier_names is not None:
-            self._effect_modifier_names = [
-                cname for cname in effect_modifier_names if cname in data.columns
-            ]
+            self._effect_modifier_names = [cname for cname in effect_modifier_names if cname in data.columns]
             if len(self._effect_modifier_names) > 0:
                 self._effect_modifiers = data[self._effect_modifier_names]
-                self._effect_modifiers = self._encode(
-                    self._effect_modifiers, "effect_modifiers"
-                )
-                self.logger.debug(
-                    "Effect modifiers: " + ",".join(self._effect_modifier_names)
-                )
+                self._effect_modifiers = self._encode(self._effect_modifiers, "effect_modifiers")
+                self.logger.debug("Effect modifiers: " + ",".join(self._effect_modifier_names))
             else:
                 self._effect_modifier_names = []
         else:
@@ -207,9 +197,7 @@ class CausalEstimator:
         new_estimator._test_significance = test_significance
         new_estimator._effect_strength_eval = evaluate_effect_strength
         new_estimator._confidence_intervals = (
-            self._confidence_intervals
-            if confidence_intervals is None
-            else confidence_intervals
+            self._confidence_intervals if confidence_intervals is None else confidence_intervals
         )
 
         return new_estimator
@@ -221,12 +209,10 @@ class CausalEstimator:
         # TODO Only works for binary treatment
         df_withtreatment = data.loc[data[self._target_estimand.treatment_variable] == 1]
         df_notreatment = data.loc[data[self._target_estimand.treatment_variable] == 0]
-        est = np.mean(
-            df_withtreatment[self._target_estimand.outcome_variable]
-        ) - np.mean(df_notreatment[self._target_estimand.outcome_variable])
-        return CausalEstimate(
-            data, None, None, est, None, control_value=0, treatment_value=1
+        est = np.mean(df_withtreatment[self._target_estimand.outcome_variable]) - np.mean(
+            df_notreatment[self._target_estimand.outcome_variable]
         )
+        return CausalEstimate(data, None, None, est, None, control_value=0, treatment_value=1)
 
     def _estimate_effect_fn(self, data_df):
         """Function used in conditional effect estimation. This function is to be overridden by each child estimator.
@@ -234,10 +220,9 @@ class CausalEstimator:
         The overridden function should take in a dataframe as input and return the estimate for that data.
         """
         raise NotImplementedError(
-            (
-                "Conditional treatment effects are "
-                + CausalEstimator.DEFAULT_NOTIMPLEMENTEDERROR_MSG
-            ).format(self.__class__)
+            ("Conditional treatment effects are " + CausalEstimator.DEFAULT_NOTIMPLEMENTEDERROR_MSG).format(
+                self.__class__
+            )
         )
 
     def _estimate_conditional_effects(
@@ -265,9 +250,7 @@ class CausalEstimator:
             num_quantiles = self.num_quantiles_to_discretize_cont_cols
         # Checking that there is at least one effect modifier
         if not effect_modifier_names:
-            raise ValueError(
-                "At least one effect modifier should be specified to compute conditional effects."
-            )
+            raise ValueError("At least one effect modifier should be specified to compute conditional effects.")
         # Making sure that effect_modifier_names is a list
         effect_modifier_names = parse_state(effect_modifier_names)
         if not all(em in self._effect_modifier_names for em in effect_modifier_names):
@@ -281,9 +264,7 @@ class CausalEstimator:
         for i in range(len(effect_modifier_names)):
             em = effect_modifier_names[i]
             if pd.api.types.is_numeric_dtype(data[em].dtypes):
-                data[prefix + str(em)] = pd.qcut(
-                    data[em], num_quantiles, duplicates="drop"
-                )
+                data[prefix + str(em)] = pd.qcut(data[em], num_quantiles, duplicates="drop")
                 effect_modifier_names[i] = prefix + str(em)
         # Grouping by effect modifiers and computing effect separately
         by_effect_mods = data.groupby(effect_modifier_names)
@@ -300,9 +281,7 @@ class CausalEstimator:
 
     def _do(self, x, data_df=None):
         raise NotImplementedError(
-            (
-                "Do-operator is " + CausalEstimator.DEFAULT_NOTIMPLEMENTEDERROR_MSG
-            ).format(self.__class__)
+            ("Do-operator is " + CausalEstimator.DEFAULT_NOTIMPLEMENTEDERROR_MSG).format(self.__class__)
         )
 
     def do(self, x, data_df=None):
@@ -320,13 +299,9 @@ class CausalEstimator:
         return est
 
     def construct_symbolic_estimator(self, estimand):
-        raise NotImplementedError(
-            ("Symbolic estimator string is ").format(self.__class__)
-        )
+        raise NotImplementedError(("Symbolic estimator string is ").format(self.__class__))
 
-    def _generate_bootstrap_estimates(
-        self, data: pd.DataFrame, num_bootstrap_simulations, sample_size_fraction
-    ):
+    def _generate_bootstrap_estimates(self, data: pd.DataFrame, num_bootstrap_simulations, sample_size_fraction):
         """Helper function to generate causal estimates over bootstrapped samples.
 
         :param num_bootstrap_simulations: Number of simulations for the bootstrap method.
@@ -340,14 +315,10 @@ class CausalEstimator:
         sample_size = int(sample_size_fraction * len(data))
 
         if sample_size > len(data):
-            self.logger.warning(
-                "WARN: The sample size is greater than the data being sampled"
-            )
+            self.logger.warning("WARN: The sample size is greater than the data being sampled")
 
         self.logger.info("INFO: The sample size: {}".format(sample_size))
-        self.logger.info(
-            "INFO: The number of simulations: {}".format(num_bootstrap_simulations)
-        )
+        self.logger.info("INFO: The number of simulations: {}".format(num_bootstrap_simulations))
 
         # Perform the set number of simulations
         for index in range(num_bootstrap_simulations):
@@ -409,23 +380,14 @@ class CausalEstimator:
 
         # Checking if bootstrap_estimates are already computed
         if self._bootstrap_estimates is None:
-            self._bootstrap_estimates = self._generate_bootstrap_estimates(
-                data, num_simulations, sample_size_fraction
-            )
-        elif CausalEstimator.is_bootstrap_parameter_changed(
-            self._bootstrap_estimates.params, locals()
-        ):
+            self._bootstrap_estimates = self._generate_bootstrap_estimates(data, num_simulations, sample_size_fraction)
+        elif CausalEstimator.is_bootstrap_parameter_changed(self._bootstrap_estimates.params, locals()):
             # Checked if any parameter is changed from the previous std error estimate
-            self._bootstrap_estimates = self._generate_bootstrap_estimates(
-                data, num_simulations, sample_size_fraction
-            )
+            self._bootstrap_estimates = self._generate_bootstrap_estimates(data, num_simulations, sample_size_fraction)
         # Now use the data obtained from the simulations to get the value of the confidence estimates
         bootstrap_estimates = self._bootstrap_estimates.estimates
         # Get the variations of each bootstrap estimate and sort
-        bootstrap_variations = [
-            bootstrap_estimate - estimate_value
-            for bootstrap_estimate in bootstrap_estimates
-        ]
+        bootstrap_variations = [bootstrap_estimate - estimate_value for bootstrap_estimate in bootstrap_estimates]
         sorted_bootstrap_variations = np.sort(bootstrap_variations)
 
         # Now we take the (1-p)/2 th and the 1-(1-p)/2 th variations, where p is the chosen confidence level
@@ -439,9 +401,7 @@ class CausalEstimator:
         upper_bound = estimate_value - sorted_bootstrap_variations[upper_bound_index]
         return lower_bound, upper_bound
 
-    def _estimate_confidence_intervals(
-        self, confidence_level=None, method=None, **kwargs
-    ):
+    def _estimate_confidence_intervals(self, confidence_level=None, method=None, **kwargs):
         """
         This method is to be overriden by the child classes, so that they
         can run a confidence interval estimation method suited to the specific
@@ -485,31 +445,21 @@ class CausalEstimator:
             confidence_level = self.confidence_level
         if method == "default" or method is True:  # user has not provided any method
             try:
-                confidence_intervals = self._estimate_confidence_intervals(
-                    confidence_level, method=method, **kwargs
-                )
+                confidence_intervals = self._estimate_confidence_intervals(confidence_level, method=method, **kwargs)
             except NotImplementedError:
-                confidence_intervals = (
-                    self._estimate_confidence_intervals_with_bootstrap(
-                        data, estimate_value, confidence_level, **kwargs
-                    )
+                confidence_intervals = self._estimate_confidence_intervals_with_bootstrap(
+                    data, estimate_value, confidence_level, **kwargs
                 )
         else:
             if method == "bootstrap":
-                confidence_intervals = (
-                    self._estimate_confidence_intervals_with_bootstrap(
-                        data, estimate_value, confidence_level, **kwargs
-                    )
+                confidence_intervals = self._estimate_confidence_intervals_with_bootstrap(
+                    data, estimate_value, confidence_level, **kwargs
                 )
             else:
-                confidence_intervals = self._estimate_confidence_intervals(
-                    confidence_level, method=method, **kwargs
-                )
+                confidence_intervals = self._estimate_confidence_intervals(confidence_level, method=method, **kwargs)
         return confidence_intervals
 
-    def _estimate_std_error_with_bootstrap(
-        self, data: pd.DataFrame, num_simulations=None, sample_size_fraction=None
-    ):
+    def _estimate_std_error_with_bootstrap(self, data: pd.DataFrame, num_simulations=None, sample_size_fraction=None):
         """Compute standard error using the bootstrap method. Standard error
         and confidence intervals use the same parameter num_simulations for
         the number of bootstrap simulations.
@@ -525,16 +475,10 @@ class CausalEstimator:
             sample_size_fraction = self.sample_size_fraction
         # Checking if bootstrap_estimates are already computed
         if self._bootstrap_estimates is None:
-            self._bootstrap_estimates = self._generate_bootstrap_estimates(
-                data, num_simulations, sample_size_fraction
-            )
-        elif CausalEstimator.is_bootstrap_parameter_changed(
-            self._bootstrap_estimates.params, locals()
-        ):
+            self._bootstrap_estimates = self._generate_bootstrap_estimates(data, num_simulations, sample_size_fraction)
+        elif CausalEstimator.is_bootstrap_parameter_changed(self._bootstrap_estimates.params, locals()):
             # Check if any parameter is changed from the previous std error estimate
-            self._bootstrap_estimates = self._generate_bootstrap_estimates(
-                data, num_simulations, sample_size_fraction
-            )
+            self._bootstrap_estimates = self._generate_bootstrap_estimates(data, num_simulations, sample_size_fraction)
 
         std_error = np.std(self._bootstrap_estimates.estimates)
         return std_error
@@ -578,9 +522,7 @@ class CausalEstimator:
                 std_error = self._estimate_std_error(method, **kwargs)
         return std_error
 
-    def _test_significance_with_bootstrap(
-        self, data: pd.DataFrame, estimate_value, num_null_simulations=None
-    ):
+    def _test_significance_with_bootstrap(self, data: pd.DataFrame, estimate_value, num_null_simulations=None):
         """Test statistical significance of an estimate using the bootstrap method.
 
         :param estimate_value: Obtained estimate's value
@@ -590,20 +532,15 @@ class CausalEstimator:
         # Use existing params, if new user defined params are not present
         if num_null_simulations is None:
             num_null_simulations = self.num_null_simulations
-        do_retest = (
-            self._bootstrap_null_estimates is None
-            or CausalEstimator.is_bootstrap_parameter_changed(
-                self._bootstrap_null_estimates.params, locals()
-            )
+        do_retest = self._bootstrap_null_estimates is None or CausalEstimator.is_bootstrap_parameter_changed(
+            self._bootstrap_null_estimates.params, locals()
         )
         if do_retest:
             null_estimates = np.zeros(num_null_simulations)
             new_estimand = copy.deepcopy(self._target_estimand)
             new_estimand.outcome_variable = ["dummy_outcome"]
             for i in range(num_null_simulations):
-                new_outcome = np.random.permutation(
-                    data[self._target_estimand.outcome_variable]
-                )
+                new_outcome = np.random.permutation(data[self._target_estimand.outcome_variable])
                 new_data = data.assign(dummy_outcome=new_outcome)
                 new_estimator = self.get_new_estimator_object(
                     new_estimand,
@@ -636,15 +573,11 @@ class CausalEstimator:
         # Doing a two-sided test
         if estimate_value > median_estimate:
             # Being conservative with the p-value reported
-            estimate_index = np.searchsorted(
-                sorted_null_estimates, estimate_value, side="left"
-            )
+            estimate_index = np.searchsorted(sorted_null_estimates, estimate_value, side="left")
             p_value = 1 - (estimate_index / num_null_simulations)
         if estimate_value <= median_estimate:
             # Being conservative with the p-value reported
-            estimate_index = np.searchsorted(
-                sorted_null_estimates, estimate_value, side="right"
-            )
+            estimate_index = np.searchsorted(sorted_null_estimates, estimate_value, side="right")
             p_value = estimate_index / num_null_simulations
         # If the estimate_index is 0, it depends on the number of simulations
         if p_value == 0:
@@ -671,9 +604,7 @@ class CausalEstimator:
             ).format(self.__class__)
         )
 
-    def test_significance(
-        self, data: pd.DataFrame, estimate_value, method=None, **kwargs
-    ):
+    def test_significance(self, data: pd.DataFrame, estimate_value, method=None, **kwargs):
         """Test statistical significance of obtained estimate.
 
         By default, uses resampling to create a non-parametric significance test.
@@ -698,22 +629,16 @@ class CausalEstimator:
             try:
                 signif_dict = self._test_significance(estimate_value, method, **kwargs)
             except NotImplementedError:
-                signif_dict = self._test_significance_with_bootstrap(
-                    data, estimate_value, **kwargs
-                )
+                signif_dict = self._test_significance_with_bootstrap(data, estimate_value, **kwargs)
         else:
             if method == "bootstrap":
-                signif_dict = self._test_significance_with_bootstrap(
-                    data, estimate_value, **kwargs
-                )
+                signif_dict = self._test_significance_with_bootstrap(data, estimate_value, **kwargs)
             else:
                 signif_dict = self._test_significance(estimate_value, method, **kwargs)
         return signif_dict
 
     def evaluate_effect_strength(self, data: pd.DataFrame, estimate):
-        fraction_effect_explained = self._evaluate_effect_strength(
-            data, estimate, method="fraction-effect"
-        )
+        fraction_effect_explained = self._evaluate_effect_strength(data, estimate, method="fraction-effect")
         # Need to test r-squared before supporting
         # effect_r_squared = self._evaluate_effect_strength(estimate, method="r-squared")
         strength_dict = {
@@ -722,14 +647,10 @@ class CausalEstimator:
         }
         return strength_dict
 
-    def _evaluate_effect_strength(
-        self, data: pd.DataFrame, estimate, method="fraction-effect"
-    ):
+    def _evaluate_effect_strength(self, data: pd.DataFrame, estimate, method="fraction-effect"):
         supported_methods = ["fraction-effect"]
         if method not in supported_methods:
-            raise NotImplementedError(
-                "This method is not supported for evaluating effect strength"
-            )
+            raise NotImplementedError("This method is not supported for evaluating effect strength")
         if method == "fraction-effect":
             naive_obs_estimate = self.estimate_effect_naive(data)
             self.logger.debug(estimate.value, naive_obs_estimate.value)
@@ -876,9 +797,7 @@ def estimate_effect(
     )
 
     if estimator._significance_test:
-        estimator.test_significance(
-            data, estimate.value, method=estimator._significance_test
-        )
+        estimator.test_significance(data, estimate.value, method=estimator._significance_test)
     if estimator._confidence_intervals:
         estimator.estimate_confidence_intervals(
             data,
@@ -986,9 +905,7 @@ class CausalEstimate:
         :returns: Standard error of the causal estimate.
 
         """
-        std_error = self.estimator.estimate_std_error(
-            self._data, method=method, **kwargs
-        )
+        std_error = self.estimator.estimate_std_error(self._data, method=method, **kwargs)
         return std_error
 
     def test_stat_significance(self, method=None, **kwargs):
@@ -1004,9 +921,7 @@ class CausalEstimate:
 
         :returns: p-value from the significance test
         """
-        signif_results = self.estimator.test_significance(
-            self._data, self.value, method=method, **kwargs
-        )
+        signif_results = self.estimator.test_significance(self._data, self.value, method=method, **kwargs)
         return {"p_value": signif_results["p_value"]}
 
     def estimate_conditional_effects(
@@ -1049,9 +964,7 @@ class CausalEstimate:
         # No estimand was identified (identification failed)
         if self.target_estimand is None:
             return "Estimation failed! No relevant identified estimand available for this estimation method."
-        s += "\n## Identified estimand\n{0}".format(
-            self.target_estimand.__str__(only_target_estimand=True)
-        )
+        s += "\n## Identified estimand\n{0}".format(self.target_estimand.__str__(only_target_estimand=True))
         s += "\n## Realized estimand\n{0}".format(self.realized_estimand_expr)
         if hasattr(self, "estimator"):
             s += "\nTarget units: {0}\n".format(self.estimator.target_units_tostr())
@@ -1062,9 +975,7 @@ class CausalEstimate:
             s += "Effect estimates: {0}\n".format(self.cate_estimates)
         if hasattr(self, "estimator"):
             if self.estimator._significance_test:
-                s += "p-value: {0}\n".format(
-                    self.estimator.signif_results_tostr(self.test_stat_significance())
-                )
+                s += "p-value: {0}\n".format(self.estimator.signif_results_tostr(self.test_stat_significance()))
             if self.estimator._confidence_intervals:
                 s += "{0}% confidence interval: {1}\n".format(
                     100 * self.estimator.confidence_level,
@@ -1075,9 +986,7 @@ class CausalEstimate:
             s += str(self.conditional_estimates)
         if self.effect_strength is not None:
             s += "\n## Effect Strength\n"
-            s += "Change in outcome attributable to treatment: {}\n".format(
-                self.effect_strength["fraction-effect"]
-            )
+            s += "Change in outcome attributable to treatment: {}\n".format(self.effect_strength["fraction-effect"])
             # s += "Variance in outcome explained by treatment: {}\n".format(self.effect_strength["r-squared"])
         return s
 
@@ -1087,9 +996,7 @@ class RealizedEstimand(object):
         self.treatment_variable = identified_estimand.treatment_variable
         self.outcome_variable = identified_estimand.outcome_variable
         self.backdoor_variables = identified_estimand.get_backdoor_variables()
-        self.general_adjustment_variables = (
-            identified_estimand.get_general_adjustment_variables()
-        )
+        self.general_adjustment_variables = identified_estimand.get_general_adjustment_variables()
         self.instrumental_variables = identified_estimand.instrumental_variables
         self.estimand_type = identified_estimand.estimand_type
         self.estimand_expression = None

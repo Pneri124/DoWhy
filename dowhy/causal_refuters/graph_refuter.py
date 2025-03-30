@@ -97,32 +97,18 @@ class GraphRefuter(CausalRefuter):
                 continuous_columns.append(node)
                 variable_type[node] = "continuous"
         for a, b, c in independence_constraints:
-            if (
-                a in continuous_columns
-                and b in continuous_columns
-                and all(node in continuous_columns for node in c)
-            ):
+            if a in continuous_columns and b in continuous_columns and all(node in continuous_columns for node in c):
                 # a, b and c are all continuous variables
-                if (
-                    self._method_name_continuous is None
-                    or self._method_name_continuous == "partial_correlation"
-                ):
+                if self._method_name_continuous is None or self._method_name_continuous == "partial_correlation":
                     self.partial_correlation(x=a, y=b, z=c)
                 else:
                     self.logger.error(
                         "Invalid conditional independence test for continuous data. Supported tests - partial_correlation"
                     )
 
-            elif (
-                a in discrete_columns
-                and b in discrete_columns
-                and all(node in discrete_columns for node in c)
-            ):
+            elif a in discrete_columns and b in discrete_columns and all(node in discrete_columns for node in c):
                 # a, b and c are all discrete variables
-                if (
-                    self._method_name_discrete is None
-                    or self._method_name_discrete == "conditional_mutual_information"
-                ):
+                if self._method_name_discrete is None or self._method_name_discrete == "conditional_mutual_information":
                     self.conditional_mutual_information(x=a, y=b, z=c)
                 else:
                     self.logger.error(
@@ -132,18 +118,14 @@ class GraphRefuter(CausalRefuter):
             elif (
                 (a in continuous_columns or a in binary_columns)
                 and (b in continuous_columns or b in binary_columns)
-                and all(
-                    node in continuous_columns or node in binary_columns for node in c
-                )
+                and all(node in continuous_columns or node in binary_columns for node in c)
             ):
                 # c is set of continuous and binary variables and
                 #   1. either a and b is continuous and the other is binary
                 #   2. both a and b are binary
                 self.partial_correlation(x=a, y=b, z=c)
 
-            elif all(node in discrete_columns for node in c) and (
-                a in discrete_columns or b in discrete_columns
-            ):
+            elif all(node in discrete_columns for node in c) and (a in discrete_columns or b in discrete_columns):
                 # c is discrete and
                 # either a or b is continuous and the other is discrete
                 self.conditional_mutual_information(x=a, y=b, z=c)
@@ -164,9 +146,7 @@ class GraphRefuter(CausalRefuter):
                     )
                 )
 
-        self.set_refutation_result(
-            number_of_constraints_model=len(independence_constraints)
-        )
+        self.set_refutation_result(number_of_constraints_model=len(independence_constraints))
         refute.add_conditional_independence_test_result(
             number_of_constraints_model=len(independence_constraints),
             number_of_constraints_satisfied=len(self._true_implications),
